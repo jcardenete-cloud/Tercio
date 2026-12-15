@@ -208,6 +208,12 @@ button, input, select, textarea {
   text-transform: uppercase;
 }
 
+.summary-table tfoot td {
+  background: var(--hover-color);
+  border-top: 2px solid var(--border-color);
+  font-weight: bold;
+}
+
 .highlight {
   color: var(--accent);
   font-weight: bold;
