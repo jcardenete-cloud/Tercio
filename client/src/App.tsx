@@ -28,6 +28,12 @@ interface ResumenMes {
   horas_libres: number;
 }
 
+const formatoTotalHoras = new Intl.NumberFormat('es-ES');
+const formatoTotalHorasDecimales = new Intl.NumberFormat('es-ES', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
 const App: React.FC = () => {
   const [view, setView] = useState<'calendar' | 'summary'>('calendar');
   const [data, setData] = useState<MesData | null>(null);
@@ -386,6 +392,20 @@ const App: React.FC = () => {
     acumuladoDiferencia += diferenciaMes;
     return { ...r, acumulado: acumuladoDiferencia };
   });
+  const resumenTotales = resumen.reduce((totales, r) => ({
+    jornada_total: totales.jornada_total + r.jornada_total,
+    dos_tercios: totales.dos_tercios + r.dos_tercios,
+    horas_trabajadas: totales.horas_trabajadas + r.horas_trabajadas,
+    un_tercio: totales.un_tercio + r.un_tercio,
+    horas_libres: totales.horas_libres + r.horas_libres
+  }), {
+    jornada_total: 0,
+    dos_tercios: 0,
+    horas_trabajadas: 0,
+    un_tercio: 0,
+    horas_libres: 0
+  });
+  const acumuladoAnual = resumenConAcumulado[resumenConAcumulado.length - 1]?.acumulado ?? 0;
 
   if (isVerifying) {
     return (
@@ -559,6 +579,21 @@ const App: React.FC = () => {
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr>
+                <td>TOTAL AÑO</td>
+                <td>{formatoTotalHoras.format(resumenTotales.jornada_total)}h</td>
+                <td>{formatoTotalHorasDecimales.format(resumenTotales.dos_tercios)}h</td>
+                <td className="highlight">{formatoTotalHoras.format(resumenTotales.horas_trabajadas)}h</td>
+                <td>{formatoTotalHorasDecimales.format(resumenTotales.un_tercio)}h</td>
+                <td>{formatoTotalHoras.format(resumenTotales.horas_libres)}h</td>
+                <td style={{
+                  color: acumuladoAnual >= 0 ? '#10b981' : '#ef4444'
+                }}>
+                  {formatoTotalHorasDecimales.format(acumuladoAnual)}h
+                </td>
+              </tr>
+            </tfoot>
           </table>
           <p style={{ marginTop: '1rem', fontSize: '0.9rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
             * El acumulado muestra el balance de horas libres sobrantes (+) o excedidas (-) respecto al tercio mensual.
