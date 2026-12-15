@@ -28,11 +28,18 @@ interface ResumenMes {
   horas_libres: number;
 }
 
-const formatoTotalHoras = new Intl.NumberFormat('es-ES');
-const formatoTotalHorasDecimales = new Intl.NumberFormat('es-ES', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
-});
+const formatoTotalHoras = (value: number, decimales = 0) => {
+  const numeroFormateado = new Intl.NumberFormat('es-ES', {
+    minimumFractionDigits: decimales,
+    maximumFractionDigits: decimales
+  }).format(value);
+  const [parteEntera, parteDecimal] = numeroFormateado.split(',');
+  const parteEnteraAgrupada = parteEntera.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+  return parteDecimal === undefined
+    ? parteEnteraAgrupada
+    : `${parteEnteraAgrupada},${parteDecimal}`;
+};
 
 const App: React.FC = () => {
   const [view, setView] = useState<'calendar' | 'summary'>('calendar');
@@ -582,15 +589,15 @@ const App: React.FC = () => {
             <tfoot>
               <tr>
                 <td>TOTAL AÑO</td>
-                <td>{formatoTotalHoras.format(resumenTotales.jornada_total)}h</td>
-                <td>{formatoTotalHorasDecimales.format(resumenTotales.dos_tercios)}h</td>
-                <td className="highlight">{formatoTotalHoras.format(resumenTotales.horas_trabajadas)}h</td>
-                <td>{formatoTotalHorasDecimales.format(resumenTotales.un_tercio)}h</td>
-                <td>{formatoTotalHoras.format(resumenTotales.horas_libres)}h</td>
+                <td>{formatoTotalHoras(resumenTotales.jornada_total)}h</td>
+                <td>{formatoTotalHoras(resumenTotales.dos_tercios, 2)}h</td>
+                <td className="highlight">{formatoTotalHoras(resumenTotales.horas_trabajadas)}h</td>
+                <td>{formatoTotalHoras(resumenTotales.un_tercio, 2)}h</td>
+                <td>{formatoTotalHoras(resumenTotales.horas_libres)}h</td>
                 <td style={{
                   color: acumuladoAnual >= 0 ? '#10b981' : '#ef4444'
                 }}>
-                  {formatoTotalHorasDecimales.format(acumuladoAnual)}h
+                  {formatoTotalHoras(acumuladoAnual, 2)}h
                 </td>
               </tr>
             </tfoot>
