@@ -579,21 +579,6 @@ const App: React.FC = () => {
                 </tr>
               ))}
             </tbody>
-            <tfoot>
-              <tr>
-                <td>TOTAL AÑO</td>
-                <td>{formatoTotalHoras.format(resumenTotales.jornada_total)}h</td>
-                <td>{formatoTotalHorasDecimales.format(resumenTotales.dos_tercios)}h</td>
-                <td className="highlight">{formatoTotalHoras.format(resumenTotales.horas_trabajadas)}h</td>
-                <td>{formatoTotalHorasDecimales.format(resumenTotales.un_tercio)}h</td>
-                <td>{formatoTotalHoras.format(resumenTotales.horas_libres)}h</td>
-                <td style={{
-                  color: acumuladoAnual >= 0 ? '#10b981' : '#ef4444'
-                }}>
-                  {formatoTotalHorasDecimales.format(acumuladoAnual)}h
-                </td>
-              </tr>
-            </tfoot>
           </table>
           <p style={{ marginTop: '1rem', fontSize: '0.9rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
             * El acumulado muestra el balance de horas libres sobrantes (+) o excedidas (-) respecto al tercio mensual.
